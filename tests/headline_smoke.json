@@ -1,0 +1,77 @@
+[
+ {
+  "bias": -2,
+  "play": "A",
+  "mean_points": 3.21875
+ },
+ {
+  "bias": -2,
+  "play": "B",
+  "mean_points": 13.33333333
+ },
+ {
+  "bias": -2,
+  "play": "C",
+  "mean_points": -0.75
+ },
+ {
+  "bias": -1,
+  "play": "A",
+  "mean_points": 37.55208333
+ },
+ {
+  "bias": -1,
+  "play": "B",
+  "mean_points": 35.08333333
+ },
+ {
+  "bias": -1,
+  "play": "C",
+  "mean_points": 18.42708333
+ },
+ {
+  "bias": 0,
+  "play": "A",
+  "mean_points": 28.22916667
+ },
+ {
+  "bias": 0,
+  "play": "B",
+  "mean_points": 38.16666667
+ },
+ {
+  "bias": 0,
+  "play": "C",
+  "mean_points": 32.64583333
+ },
+ {
+  "bias": 1,
+  "play": "A",
+  "mean_points": -68.92708333
+ },
+ {
+  "bias": 1,
+  "play": "B",
+  "mean_points": -66.84375
+ },
+ {
+  "bias": 1,
+  "play": "C",
+  "mean_points": -43.65625
+ },
+ {
+  "bias": 2,
+  "play": "A",
+  "mean_points": -106.6666667
+ },
+ {
+  "bias": 2,
+  "play": "B",
+  "mean_points": -106.6666667
+ },
+ {
+  "bias": 2,
+  "play": "C",
+  "mean_points": -99.16666667
+ }
+]
