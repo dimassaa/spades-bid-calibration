@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, cite the repository and article."
+title: "spades-bid-calibration: the price of a one-step bid error"
+type: software
+authors:
+  - family-names: DimAss
+    given-names: ""
+version: 0.1.0
+date-released: 2026-11-29
+license: MIT
+abstract: >-
+  Measures the expected points per deal of a one-step bid error in four-player
+  partnership Spades under a frozen rule set, and decomposes points-per-deal
+  variance across cards, bid, and play within a fixed policy grid.
+keywords:
+  - spades
+  - bidding
+  - calibration
+  - monte-carlo
+  - variance-decomposition

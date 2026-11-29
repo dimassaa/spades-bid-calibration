@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+      - name: Set up Python 3.12
+        run: uv venv --python 3.12 .venv
+      - name: Install
+        run: uv pip install --python .venv/bin/python -e ".[dev]"
+      - name: Unit and engine tests
+        run: .venv/bin/python -m pytest -q -m "not slow"
+      - name: Smoke, one worker
+        run: .venv/bin/python -m spadescal.cli run --smoke --workers 1 --out artifacts/ci_w1
+      - name: Smoke, four workers
+        run: .venv/bin/python -m spadescal.cli run --smoke --workers 4 --out artifacts/ci_w4
+      - name: Worker-count reproducibility
+        run: .venv/bin/python scripts/compare_summaries.py artifacts/ci_w1 artifacts/ci_w4
+      - name: Verify committed smoke summaries
+        run: .venv/bin/python scripts/verify.py --artifacts artifacts/smoke
