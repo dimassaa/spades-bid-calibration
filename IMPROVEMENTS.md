@@ -27,6 +27,3 @@ Deferred minors, tracked and never gitignored. Owner decides priority.
 9. **Spec §9.4 bag-crossing sign.** The parenthetical adjustment has the
    opposite sign to the scorer; the code and tests use the scorer-consistent
    sign. This needs a spec erratum rather than a code change.
-10. **Browser self-check evidence** is currently a Node v26.13.0 run (20/20,
-    identical integer counts). A dated manual browser entry is still owed for
-    the manifest before publication.

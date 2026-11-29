@@ -21,6 +21,8 @@ from .play import play_batch
 SEED = 20261129
 K_PAGE = 2000
 N_GOLDEN = 20
+# Dated manual equivalence evidence recorded by the manifest (SPEC 7.2).
+EXPLORER_SELFCHECK = "20/20 (HeadlessChrome 158.0.0.0, 2026-11-30)"
 _MASK32 = 0xFFFFFFFF
 
 

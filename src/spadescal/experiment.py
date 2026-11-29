@@ -24,6 +24,7 @@ import numpy as np
 
 from .bidding import apply_bias, bids_from_records, mc_tricks_all, nil_decisions, split_half_agreement
 from .cards import hand_masks
+from .golden import EXPLORER_SELFCHECK
 from .play import play_batch
 from .play_c import play_c
 from .scoring import score_deal
@@ -375,6 +376,7 @@ def make_manifest(result: dict, command: str, extra: dict | None = None) -> dict
         "measured_us_per_playout": 1e6 * wall * max(1, config.get("workers", 1)) / main_playouts,
         "mode": config["mode"],
         "bootstrap_B": config["bootstrap_B"],
+        "explorer_selfcheck": EXPLORER_SELFCHECK,
     }
     if extra:
         manifest.update(extra)
