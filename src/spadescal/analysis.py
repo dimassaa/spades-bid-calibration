@@ -369,13 +369,19 @@ def write_nil(result: dict, summaries_dir: str) -> tuple[list[dict], list[dict]]
         if n:
             rate = float(nil_flags[mask].mean())
             lo, hi = wilson(int(nil_flags[mask].sum()), n)
+            mean_gap = float(gap[mask].mean())
+            se = float(gap[mask].std(ddof=1) / math.sqrt(n)) if n > 1 else 0.0
+            gap_lo, gap_hi = mean_gap - 1.96 * se, mean_gap + 1.96 * se
         else:
             rate, lo, hi = float("nan"), float("nan"), float("nan")
+            mean_gap = gap_lo = gap_hi = float("nan")
         curve.append(
             {
                 "mu_bin": 0.05 * b,
                 "count": n,
-                "mean_gap": float(gap[mask].mean()) if n else float("nan"),
+                "mean_gap": mean_gap,
+                "gap_lo": gap_lo,
+                "gap_hi": gap_hi,
                 "nil_rate": rate,
                 "wilson_lo": lo,
                 "wilson_hi": hi,
