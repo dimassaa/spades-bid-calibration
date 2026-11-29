@@ -133,6 +133,16 @@ def main(argv=None) -> int:
     explorer = os.path.join(root, "reports", "hand_explorer.html")
     check("report_present", os.path.exists(report) and os.path.exists(explorer))
 
+    if os.path.exists(explorer):
+        html = open(explorer, encoding="utf-8").read()
+        start = html.find("const GOLDEN = ") + len("const GOLDEN = ")
+        end = html.find(";\n", start)
+        embedded = json.loads(html[start:end])
+        with open(os.path.join(summaries, "golden_hands.json"), encoding="utf-8") as fh:
+            expected = json.load(fh)
+        check("explorer_golden_table", embedded == expected, f"{len(embedded.get('hands', []))} hands")
+        check("explorer_size", os.path.getsize(explorer) < 2_000_000)
+
     print(f"verify: {len(failures)} failure(s)")
     return 1 if failures else 0
 

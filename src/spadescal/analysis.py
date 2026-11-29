@@ -23,6 +23,7 @@ from .play_c import play_c
 from .scoring import contract_score, score_deal
 from .variance import TERMS, _partition_from_cells, variance_partition
 from .experiment import write_cells, write_deals_summary, write_manifest
+from .golden import write_golden
 
 MDE_80 = 3.32  # SPEC 4.2: 2.802 * 75 / sqrt(4000)
 BIAS_LEVELS = ("A", "B", "C")
@@ -754,6 +755,7 @@ def build_artifacts(result: dict, out_dir: str, command: str, workers: int = 1) 
     write_cells(result, summaries_dir)
     sha = write_board_table(result, summaries_dir)
     analyze(result, summaries_dir, workers=workers)
+    write_golden(summaries_dir)
     manifest = write_manifest(result, out_dir, command, extra={"board_cells_sha256": sha})
     write_deals_summary(result, summaries_dir, manifest)
     return manifest

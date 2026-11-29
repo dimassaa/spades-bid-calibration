@@ -15,6 +15,7 @@ import json
 import os
 
 from .figures import FIGURES, make_all
+from .golden import write_explorer
 
 CSS = """
 :root { color-scheme: light; }
@@ -135,6 +136,7 @@ shares and mechanical costs from <code>summaries/board_cells.npz</code> without 
     path = os.path.join(out_dir, "index.html")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(doc)
+    write_explorer(summaries, out_dir)
     return path
 
 
