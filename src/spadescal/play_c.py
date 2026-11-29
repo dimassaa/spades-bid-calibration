@@ -84,9 +84,9 @@ def policy_c_action(state: State) -> int:
     return int(best_card)
 
 
-def play_c(hands, leader: int = 0, contracts=None) -> list[int]:
+def play_c(hands, leader: int = 0, contracts=None, bags=(0, 0)) -> list[int]:
     """Play one deal with level C for every seat; return trick counts."""
-    state = State(hands, leader, (0, 0) if contracts is None else contracts)
+    state = State(hands, leader, (0, 0) if contracts is None else contracts, bags=bags)
     while sum(state.tricks) < 13:
         state.play(policy_c_action(state))
     return [int(t) for t in state.tricks]
