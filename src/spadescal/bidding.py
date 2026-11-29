@@ -69,15 +69,15 @@ def draw_layouts(hand, K: int, rng: np.random.Generator, seat: int) -> np.ndarra
     return hands
 
 
-def mc_tricks_all(hand, K: int, rng: np.random.Generator, seat: int) -> np.ndarray:
+def mc_tricks_all(hand, K: int, rng: np.random.Generator, seat: int, level: str = "A", contracts=None) -> np.ndarray:
     """Return ``(K, 4)`` trick counts, with ``seat`` leading trick 1."""
     hands = draw_layouts(hand, K, rng, seat)
-    return play_batch(hands, np.full(K, seat), level="A")
+    return play_batch(hands, np.full(K, seat), level=level, contracts=contracts)
 
 
-def mc_tricks(hand, K: int, rng: np.random.Generator, seat: int) -> np.ndarray:
+def mc_tricks(hand, K: int, rng: np.random.Generator, seat: int, level: str = "A") -> np.ndarray:
     """Return the bidder's ``K`` simulated trick counts."""
-    return mc_tricks_all(hand, K, rng, seat)[:, seat]
+    return mc_tricks_all(hand, K, rng, seat, level=level)[:, seat]
 
 
 def _contract_points(contract, tricks):

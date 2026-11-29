@@ -347,7 +347,7 @@ def code_sha256() -> str:
     return h.hexdigest()
 
 
-def make_manifest(result: dict, command: str) -> dict:
+def make_manifest(result: dict, command: str, extra: dict | None = None) -> dict:
     config = result["config"]
     n = config["n_boards"]
     main_playouts = n * (4 * config["K_bid"] + 15 * 4)
@@ -376,13 +376,15 @@ def make_manifest(result: dict, command: str) -> dict:
         "mode": config["mode"],
         "bootstrap_B": config["bootstrap_B"],
     }
+    if extra:
+        manifest.update(extra)
     digest_input = {k: v for k, v in manifest.items() if k not in ("wall_clock_s", "commands", "digest")}
     manifest["digest"] = hashlib.sha256(canonical_json(digest_input).encode()).hexdigest()
     return manifest
 
 
-def write_manifest(result: dict, out_dir: str, command: str) -> dict:
-    manifest = make_manifest(result, command)
+def write_manifest(result: dict, out_dir: str, command: str, extra: dict | None = None) -> dict:
+    manifest = make_manifest(result, command, extra=extra)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, sort_keys=True)
@@ -409,9 +411,9 @@ def write_deals_summary(result: dict, summaries_dir: str, manifest: dict) -> dic
     return summary
 
 
-def write_summaries(result: dict, out_dir: str, command: str) -> dict:
+def write_summaries(result: dict, out_dir: str, command: str, extra: dict | None = None) -> dict:
     summaries_dir = os.path.join(out_dir, "summaries")
-    manifest = write_manifest(result, out_dir, command)
+    manifest = write_manifest(result, out_dir, command, extra=extra)
     write_cells(result, summaries_dir)
     write_deals_summary(result, summaries_dir, manifest)
     return manifest

@@ -5,7 +5,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .experiment import base_config, digest, run, write_summaries
+from .analysis import build_artifacts
+from .experiment import base_config, digest, run
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -29,7 +30,7 @@ def main(argv=None) -> int:
     print(f"digest={config_digest}", flush=True)
     result = run(config)
     command = "python -m spadescal.cli " + " ".join(sys.argv[1:] if argv is None else argv)
-    write_summaries(result, args.out, command)
+    build_artifacts(result, args.out, command, workers=args.workers)
     print(f"digest={config_digest}", flush=True)
     print(f"wall_clock_s={result['wall_clock_s']:.3f}", flush=True)
     return 0
