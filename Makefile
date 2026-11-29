@@ -7,7 +7,7 @@ export PYTHONHASHSEED := 0
 .PHONY: setup test smoke full verify report figures reproduce pilot clean
 
 setup:
-	$(UV) venv --python 3.12 .venv
+	$(UV) venv --python 3.12 --allow-existing .venv
 	$(UV) pip install --python $(PYTHON) -e ".[dev]"
 
 test:
