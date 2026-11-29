@@ -1,0 +1,7 @@
+check,estimate,agree,note
+R1_seed_split,1,true,12/12 contrasts inside full CI
+R2_median_metric,0.9166666667,false,11/12 signs unchanged
+R3_zero_bags,0,true,max shift 0.000 on 12/24 non-crossing boards
+R4_level_b_bids,0.7916666667,false,"24 boards, contract-change rate 0.792, max headline shift 30.385"
+R5_never_nil,0,true,max contrast difference 0.000 over 24 boards
+R6_bid_noise,0,true,0/16 player-bids changed at K=131072

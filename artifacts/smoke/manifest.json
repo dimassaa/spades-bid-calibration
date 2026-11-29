@@ -1,0 +1,41 @@
+{
+  "K_bid": 2048,
+  "bag_model": "uniform_g0_0_9",
+  "biases": [
+    -2,
+    -1,
+    0,
+    1,
+    2
+  ],
+  "board_cells_sha256": "14111127e20526ce836726c6175671f29b98f70450f7ed93f8eb48e5c3317112",
+  "bootstrap_B": 2000,
+  "code_sha256": "f59d017ae1da28ed0b926adaf123b6926dd7737770b52498eae4a890933ff06e",
+  "commands": [
+    "python -m spadescal.cli run --smoke --workers 1 --out artifacts/smoke"
+  ],
+  "digest": "68d646bdd34e15fc2643a3b9acac4c3826ea9abd870082bd5092925896308b7e",
+  "master_seed": 20261129,
+  "measured_us_per_playout": 16.92451262320205,
+  "mode": "smoke",
+  "n_boards": 24,
+  "nil_policy_id": "EV_NIL_GT_EV_NUM",
+  "nil_threshold": 0.0,
+  "numpy_version": "2.5.5",
+  "play_levels": [
+    "A",
+    "B",
+    "C"
+  ],
+  "prereg_commit": "516632163ba94825d2bfc999b5e03cef4caa9023",
+  "python_version": "3.12.14",
+  "rotations": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "split_half_disagreement": 0.03125,
+  "variant_id": "PAGAT-BASIC-4P-2026",
+  "wall_clock_s": 3.35186587599992
+}
