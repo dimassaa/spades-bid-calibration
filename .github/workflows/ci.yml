@@ -10,6 +10,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The preregistration commit check needs the commit object, which a
+          # depth-1 checkout does not have.
+          fetch-depth: 0
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
       - name: Set up Python 3.12

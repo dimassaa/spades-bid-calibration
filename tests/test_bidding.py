@@ -142,6 +142,19 @@ def test_nil_arbitration_deterministic():
     assert 1 <= bids[2] <= 13
 
 
+def test_nil_arbitration_tie_picks_lower_seat():
+    k = 200
+    samples = np.zeros((4, k, 4), dtype=int)
+    # Seats 0 and 2 see mirror-image samples, so both prefer nil with exactly
+    # the same gap. The frozen rule then picks the lower seat index (0).
+    samples[0, :, 2] = 5
+    samples[2, :, 0] = 5
+    out = nil_decisions(samples)
+    assert out["seats"][0]["gap"] == out["seats"][2]["gap"]
+    assert 0 in out["nil_seats"]
+    assert 2 not in out["nil_seats"]
+
+
 def test_partner_bid_uses_only_own_hand():
     params = list(inspect.signature(policy_bid).parameters)
     assert params == ["hand", "K", "rng", "seat"]

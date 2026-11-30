@@ -15,7 +15,7 @@ campaign is the single full run recorded in the manifest (`n = 4,000`,
 |---|---|---|---|---|---|
 | E1 | `python -m spadescal.cli run --full --workers 12 --out artifacts` | full, `K_bid=8,192`, `B=10,000` (2,000 for variance/mechanical), `master_seed=20261129`, `SeedSequence(master, spawn_key=(i,))` per board; 15 cells × 4 rotations | 4,000 boards, 240,000 cell-observations | 175.0 s in-loop; 282 s process | `artifacts/summaries/*`, `artifacts/figures/*.png`, `artifacts/reports/*`, `artifacts/manifest.json` |
 | E2 | `python -m spadescal.cli run --smoke --workers 1 --out artifacts/smoke` | smoke, `K_bid=2,048`, `B=2,000`, same seed; 24 boards | 24 boards, 1,440 cell-observations | 3.44 s | `artifacts/smoke/summaries/*`, figures, reports |
-| E3 | `make test` | pytest, reference machine | 98 tests | 15.9 s | console only |
+| E3 | `make test` | pytest, reference machine | 99 tests | 17.6 s | console only |
 | E4 | `make verify` | `scripts/verify.py --artifacts artifacts` | 12 checks | 1.4 s | console |
 | E5 | `make figures` | `python -m spadescal.figures --in artifacts/summaries --out artifacts/figures` | 7 figures | 1.3 s | `artifacts/figures/*.png` |
 | E6 | `make report` | `scripts/build_report.py --artifacts artifacts --out reports` | 2 pages | 0.4 s | `reports/index.html`, `reports/hand_explorer.html` |
@@ -141,11 +141,41 @@ no bag decade is crossed; the crossing adjustment is
 `100*(floor((g0+g)/10) − floor((g0+g')/10))`. The realised b = 0 contracts are
 2–12 (counts below); no board realises 1 or 13. At c = 2 the two-step underbid
 requires contract 0, which the bid rule forbids (each numeric bid ≥ 1), so that
-entry is a counterfactual bound. The same floor attenuates the realised −1 arm
-whenever a partner is already at bid 1: 699 of 4,000 boards contain such a seat
-(derived from `board_cells.npz`), and on those boards the contract falls by one
-or not at all. The realised underbid contrast is therefore smaller in magnitude
-than the closed form for a full two-trick shift.
+entry is a counterfactual bound. The c = 3 two-step underbid is also
+unreachable: every no-nil partnership has a bid-1 seat (3 = 1 + 2), the −1
+per-player arm clamps that seat at 1, and the contract falls by one. The c = 3
+`e_d2_minus` value (−30.09) is therefore a counterfactual against contract 1,
+which a no-nil partnership cannot hold. The same floor attenuates the realised
+−1 arm whenever a partner is already at bid 1: 699 of 4,000 boards contain such
+a seat (derived from `board_cells.npz`), and on those boards the contract falls
+by one or not at all. The realised underbid contrast is therefore smaller in
+magnitude than the closed form for a full two-trick shift.
+
+The forced-bid test (`test_forced_bid_arms_match_closed_form`) replays the
+committed boards at level A, rebuilds every arm with `apply_bias`, and compares
+both arm scores from `score_deal` with the closed form plus the bag-crossing
+adjustment. It checks every c ∈ {3,5,7,9,11} and excludes the 699 clamped
+board-arms; for c = 3 it asserts that no two-step underbid is realised, pinning
+the counterfactual above.
+
+### 5.1 H7 per-margin ratios
+
+H7 is descriptive and uses exact arithmetic. For a no-nil partnership with
+`c ≥ 3`, `|Δ²⁺|/|Δ²⁻|` is 1 at `m ≥ 2` and `m ≤ −3`, at least 2 at
+`m ∈ {0,+1}`, and below 1 at `m ∈ {−2,−1}`. The closed forms give the exact
+per-margin and per-level values:
+
+| Margin m | c = 3 | c = 5 | c = 7 | c = 9 | c = 11 |
+|---|---|---|---|---|---|
+| +1 | 4.500 | 6.722 | 8.944 | 11.167 | 13.389 |
+| 0 | 4.444 | 6.667 | 8.889 | 11.111 | 13.333 |
+| −1 | 0.488 | 0.247 | 0.165 | 0.124 | 0.100 |
+| −2 | 0.500 | 0.250 | 0.167 | 0.125 | 0.100 |
+| ≥2 or ≤−3 | 1 | 1 | 1 | 1 | 1 |
+
+Source: `src/spadescal/analysis.py::closed_form`; no estimate or interval is
+involved. The realised arms do not cover Δ²⁻ at c = 3 (section 5), but H7's
+decision rule is exact arithmetic, so the ratio is still defined and reported.
 
 ## 6. Mechanical cost by contract level
 
@@ -175,7 +205,8 @@ The per-level column mixes margins, so it is not the conditional cost; for
 example at c = 6 the average Δ¹⁺ of −39.59 is dominated by the 34.1% of deals at
 m = 0 (cost 130) against the 28.4% at m = 1 (gain 9). The whole-table mean is
 −40.62, +9.25, −86.20 and −4.67 for the four columns (derived from
-`board_cells.npz`).
+`board_cells.npz`). The c = 2 and c = 3 `e_d2_minus` entries are counterfactual
+arms, not realised treatments: no no-nil partnership holds contract 0 or 1.
 
 ## 7. Variance
 
@@ -209,7 +240,8 @@ bias is first and deal fifth (D7), and that negative result stands plainly. The
 interactions, df = 179,997), not a treatment effect; the interactions and the
 error stratum are not attributable to a single factor, so this decomposition
 cannot separate cards from bidding. `eta²` is a share of total variance over
-this grid, never of "Spades".
+this grid, never of "Spades". H6 (play share ≤ 0.05) holds as a null: the play
+term is 0.00057 with 95% CI 0.00044–0.00073, entirely below 0.05.
 
 ## 8. Margins and bags
 
@@ -277,7 +309,7 @@ flip is one of the near-zero underbid contrasts.
 | E1 full driver, in-loop | 174.986 s | `artifacts/manifest.json` `wall_clock_s`; `deals_summary.json` |
 | E1 full process (run + summaries + robustness + figures + report) | 282 s | campaign log `campaigns/spades-bid-calibration.log` (parent workspace, outside the repo) |
 | E2 smoke | 3.44 s | `artifacts/smoke/manifest.json` |
-| E3 `make test` | 15.9 s | measured at the Phase C gate, 98 passed |
+| E3 `make test` | 17.6 s | measured at the final review, 99 passed |
 | E4 `make verify` | 1.4 s | measured at the Phase C gate |
 | E5 `make figures` | 1.3 s | measured at the Phase C gate; PNG bytes unchanged |
 | E6 `make report` | 0.4 s | measured at the Phase C gate |
@@ -304,14 +336,15 @@ bound is not committed (D11).
 | D6 | The nil curve records `mu_hat` and the EV gap but not the joint `p0` | H9 is evaluated in the mean-tricks dimension only, and labelled descriptive |
 | D7 | The preregistered variance ordering (`deal ≫ bias`) did not replicate | The observed ordering (bias first, deal fifth) is reported as the result; H4's ≤0.10 null is rejected |
 | D8 | R2 and R4 disagree with their agree rules | Reported in full; R4 makes the magnitude model-dependent |
-| D9 | The c = 2 row of `mechanical_cost.csv` includes a two-step underbid against a forbidden contract 0 | Read as a bound, not a realised arm; stated in section 5 and the article |
+| D9 | The c = 2 and c = 3 rows of `mechanical_cost.csv` include two-step underbids against contracts 0 and 1, which a no-nil partnership cannot hold; at c = 3 the −1 arm clamps a bid-1 seat | Read as counterfactual bounds, not realised arms; stated in sections 5 and 6 and the article |
 | D10 | Root `reports/` had been built from the smoke artifacts in Phase A | Rebuilt from `artifacts/` in Phase C (`make report`); `reports/index.html` is now byte-identical to `artifacts/reports/index.html` |
 | D11 | The split-half Wilson upper bound is not in the manifest | Only the 1.51% point estimate is claimed; the 4% point threshold is met |
 | D12 | Variance and mechanical-cost CIs use 2,000 resamples, not 10,000 | Recorded; the intervals are wider than the headline ones, and all share CIs are far from the decision thresholds |
 | D13 | `make pilot` references the missing script and cannot run | Documented; not used by any claim |
 
 None of these changes the headline numbers; they change what may be claimed
-about the preregistered gate, H2, H5, H8 and H9.
+about the preregistered gate, H2, H5, H8 and H9. H6 and H7 are now reported as
+descriptive results (sections 7 and 5.1).
 
 ## 13. Traceability
 
@@ -321,6 +354,7 @@ about the preregistered gate, H2, H5, H8 and H9.
 | Underbid contrast at B | −2.09 [−3.68, −0.48] | `contrasts.csv` bias −1, play B | E1 |
 | Cell means and CIs | section 3 | `cells.csv` | E1 |
 | Closed forms | section 5 | `analysis.py::closed_form`, `mechanical_cost.csv` | E1 |
+| H7 ratios | section 5.1 | `analysis.py::closed_form` (exact) | — |
 | Mechanical per level | section 6 | `mechanical_cost.csv` | E1 |
 | Variance shares | section 7 | `variance.csv` | E1 |
 | Margins | section 8 | `margins.csv` | E1 |

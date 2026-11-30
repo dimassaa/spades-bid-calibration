@@ -179,7 +179,7 @@ def fig_variance_decomposition(summaries, out_dir):
     ax.set_yticks([])
     ax.set_xlim(0, 1)
     ax.set_xlabel("share of total variance over n boards × 15 cells × 4 rotations")
-    ax.set_title("Variance decomposition: cards, bid, play (η², 95% CI)")
+    ax.set_title("Associational variance partition: deal, bias, play (share of total variance in this grid)")
     return _save(fig, out_dir, FIGURES[4])
 
 

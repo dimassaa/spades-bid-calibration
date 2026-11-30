@@ -87,6 +87,9 @@ def score_deal(
     for seat in nil:
         if bids[seat] != 0:
             raise RuleError(f"nil seat {seat} has a numeric bid {bids[seat]}")
+    for seat, bid in enumerate(bids):
+        if bid == 0 and seat not in nil:
+            raise RuleError(f"seat {seat} bids 0 but is not declared nil")
 
     result: dict[str, dict] = {}
     for name, seats in zip(NAMES, PARTNERSHIPS):

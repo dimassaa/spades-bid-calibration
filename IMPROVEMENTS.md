@@ -50,6 +50,24 @@ Items 6–9 were resolved in Phase C; the rest remain open.
 14. **Joint nil boundary `(mu_hat, p0)` is not persisted.** `nil_curve.csv`
     records the mean-tricks coordinate and the EV gap, so H9's `p0 = 0.5`
     comparison cannot be evaluated (D6). Add the `p0` bins.
-15. **`mechanical_cost.csv` c = 2 two-step underbid** is a counterfactual
-    against contract 0 (unreachable by rule). Mark it empty or flag it in code
-    rather than printing a number that no arm can realise (D9).
+15. **`mechanical_cost.csv` c = 2 and c = 3 two-step underbids** are
+    counterfactuals: contract 0 is forbidden, and at c = 3 the −1 arm clamps a
+    bid-1 seat. They are flagged in the article, `docs/results.md` and D9, but
+    the CSV still prints them as ordinary measured rows. Mark them empty or add
+    a counterfactual flag in code in a future campaign.
+16. **Figure 4 has no bag interval.** The reviewer asked for a 95% CI label,
+    but `cells.csv` records only mean bags; no per-bag interval is committed.
+    Adding one would need a bag bootstrap in the campaign. The caption now says
+    "no interval is shown", which is true. Do not relabel it as a CI.
+17. **Duplicate reports and tracked size.** `reports/index.html` and
+    `artifacts/reports/index.html` are byte-identical (852,734 B each), and
+    `artifacts/smoke/reports/` adds 836,892 B. Tracked artifacts total 5.34 MB.
+    The standards' 5 MB cap is written for cached tables, and
+    `board_cells.npz` is 1.08 MB with a manifest checksum, so this is not
+    treated as a violation. Keep the root report and one smoke summary set in a
+    future cleanup; do not delete `artifacts/reports/` until the reproduction
+    docs stop listing it as an E1 output.
+18. **`test_prereg_commit_in_history` skips on a shallow clone.** The content
+    hash is still checked there, and CI uses `fetch-depth: 0`; a local
+    `git clone --depth 1` therefore reports one skip rather than a false
+    mismatch. Fetch full history to exercise the ancestry check.

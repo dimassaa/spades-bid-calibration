@@ -17,6 +17,9 @@ FIXTURES = [
     ("F11", (0, 4, 6, 3), (1, 2, 7, 3), 0, 9, -139),
     ("F12", (1, 4, 1, 5), (6, 0, 7, 0), None, 9, -169),
     ("F13", (0, 3, 1, 4), (1, 0, 12, 0), 0, 9, -279),
+    # F14 is the true reachable bag maximum: the failed nil takes all 13
+    # tricks, the numeric partner takes zero, and g0=9 makes 22 bags.
+    ("F14", (0, 3, 1, 4), (13, 0, 0, 0), 0, 9, -310),
 ]
 
 
@@ -64,3 +67,9 @@ def test_scoring_bad_tricks_raise():
 def test_scoring_nil_seat_must_bid_zero():
     with pytest.raises(RuleError):
         score_deal((4, 2, 3, 1), (4, 2, 3, 4), (0,), None)
+
+
+def test_scoring_zero_bid_must_be_declared_nil():
+    # 0 is nil by rule; a hand-written deal cannot smuggle in a numeric zero.
+    with pytest.raises(RuleError):
+        score_deal((0, 2, 3, 1), (4, 3, 4, 2), (), {"NS": 0, "EW": 0})

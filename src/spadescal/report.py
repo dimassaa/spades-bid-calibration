@@ -75,12 +75,12 @@ def build(artifacts_dir: str, out_dir: str) -> str:
 
     captions = {
         "fig_bias_play_heatmap.png": "n = {n} boards, 4 rotations per cell; points per deal; annotation shows mean ± half-width of the 95% paired-bootstrap interval.".format(n=n),
-        "fig_cost_of_error.png": "Exact scorer on every board at b = 0; points per deal vs the unbiased contract; band is the 95% bootstrap interval for the two-step overbid.",
-        "fig_error_cost_spikes.png": "Level A, n = {n} boards; each board's rotation-averaged score change. The mass at zero and the −130 spike at a made contract are the finding, not the mean.".format(n=n),
+        "fig_cost_of_error.png": "Exact scorer on every board at b = 0; points per deal vs the unbiased contract; band is the 95% bootstrap interval for the two-step overbid. The c = 2 and c = 3 two-step underbids are counterfactual arms: no no-nil partnership holds contract 0 or 1.",
+        "fig_error_cost_spikes.png": "Level A, n = {n} boards; each board's rotation-averaged score change. No interval is shown; the mass at zero and the −130 spike at a made contract are the finding, not the mean.".format(n=n),
         "fig_nil_ev_curve.png": "All 4n = {n} player-deals at b = 0; bins 0.05 tricks wide; whiskers are 95% normal intervals of the binned gap.".format(n=4 * n),
-        "fig_variance_decomposition.png": "Share of total variance over {n} × 15 × 4 observations; whiskers are 95% board-bootstrap intervals.".format(n=n),
-        "fig_bag_tax.png": "Level B; bags per deal and the induced tax in points per deal (−10 per bag); n = {n} boards.".format(n=n),
-        "fig_play_response.png": "Mechanical cost (black) versus realised total cost (colour) at each play level; points per deal; n = {n} boards.".format(n=n),
+        "fig_variance_decomposition.png": "Associational share of total variance over {n} × 15 × 4 observations within this policy class, not a share of Spades; whiskers are 95% board-bootstrap intervals.".format(n=n),
+        "fig_bag_tax.png": "Level B; bags per deal and the induced tax in points per deal (−10 per bag); n = {n} boards; no interval is shown (descriptive cell means).".format(n=n),
+        "fig_play_response.png": "Mechanical cost (black) versus realised total cost (colour) at each play level; points per deal; n = {n} boards; no interval is shown.".format(n=n),
     }
 
     fig_html = []
@@ -104,6 +104,8 @@ This page is generated from the committed summaries; every number below has a so
 <p class="note">Headline values are reported with 95% intervals. No effect is called
 "significant"; the statement is whether an interval excludes zero. The variance share is
 defined over the {n} × 15 × 4 observations of this policy grid, never as a share of "Spades".
+The preregistered 300-board <code>sigma_delta</code> gate was not executed (its script is
+absent); the MDE uses the pilot sigma and no gate-passed claim is made.
 The interactive bid advisor is <a href="hand_explorer.html">hand_explorer.html</a>; its static
 fallback is the nil-EV figure.</p>
 

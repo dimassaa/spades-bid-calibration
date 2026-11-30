@@ -3,39 +3,35 @@
 ## Abstract
 
 What does a one-step bid error cost per deal, and how does variance across a
-fixed policy grid split between cards, bid and play? We duplicate 4,000 random boards across
-5 per-player bid biases (−2…+2) × 3 fixed card-play policies × 4 dealer
-rotations. At contract-aware play, bidding one trick too high cost 81.31 points
-per deal (95% CI −83.20 to −79.45, n = 4,000 paired boards); bidding one trick
-too low cost 2.09 points (−3.68 to −0.48). The asymmetry is arithmetic: at a
-made contract, a two-trick increase costs 20c+20 (140 at c = 6), while a
-two-trick decrease on a make costs 18. In an associational variance partition
-of the same grid, with bid entered first, bid bias accounts for 47.9% of total
-variance over 240,000 observations (47.1–48.8), the marginal deal term for 9.1%
-(8.7–9.7) and play for 0.06% (0.04–0.07). Because bids are computed from the
-cards, bid is a mediator of deal strength: its share absorbs part of the deal
-signal, so 47.9% vs 9.1% is an ordering-dependent partition, not a ratio of
-importance. The preregistered ordering "cards much greater than bid" nevertheless
-did not replicate, and that negative result stands. Model dependence is the main
-limitation: a level-B bidding model changed at least one bid on 79% of boards and
-moved one bias contrast by 18.3 points.
+fixed policy grid split between cards, bid and play? We duplicate 4,000 random
+boards across 5 per-player bid biases (−2…+2) × 3 fixed card-play policies × 4
+dealer rotations. At contract-aware play, each partner bidding one trick high
+(a two-trick contract increase) cost 81.31 points per deal (95% CI −83.20 to
+−79.45, n = 4,000 paired boards); each bidding one trick low cost 2.09 (−3.68
+to −0.48). In an associational variance partition of the same grid, with bid
+entered first, bid bias accounts for 47.9% of total variance over 240,000
+observations (47.1–48.8), the marginal deal term 9.1% (8.7–9.7) and play 0.06%
+(0.04–0.07). Because bids are computed from the cards, bid is a mediator of
+deal strength: its share absorbs part of the deal signal, so 47.9% vs 9.1% is
+an ordering-dependent partition, not a ratio of importance. The preregistered
+ordering "cards much greater than bid" nevertheless did not replicate, and that
+negative result stands. Model dependence is the main limitation: a level-B
+bidding model changed at least one bid on 79% of boards and moved one bias
+contrast by 18.3 points.
 
 ## 1. Introduction
 
 A Spades bid is a forecast with an asymmetric loss: a made contract earns a point
 per overtrick plus a bag that may later cost ten, while a set costs ten points
-per missing trick. The question has an exact answer for a given contract and
-trick count, and a measured answer once play responds to the contract.
+per trick bid (so −10c). The cost is exact for a given contract and trick count,
+and measured once play responds.
 
 Prior work optimises bids rather than pricing errors. Cohensius et al. (2020)
 train a Spades bidding agent; Ginsberg (2001) evaluates bridge bids by Monte
-Carlo double-dummy play; Whitehouse et al. (2013) describe a commercial Spades
-engine that searches play but rejects bid search; Keren (1987) studies human
-calibration of bridge contract claims. The closest bid-versus-play split we
-could verify is a non-peer-reviewed blog analysis of 252,434 bridge deals
-(Vahalia and Patel, 2025), cited only as context.
-None prices a one-trick bid error in Spades points or decomposes a controlled
-policy grid.
+Carlo double-dummy play. The closest bid-versus-play split we could verify is a
+non-peer-reviewed blog analysis of 252,434 bridge deals (Vahalia and Patel,
+2025). None prices a one-trick bid error in Spades points or decomposes a
+controlled policy grid.
 
 This paper contributes closed forms for the marginal cost of a one- or two-trick
 contract error by realised margin; a paired measurement of the total cost,
@@ -58,12 +54,11 @@ motivates treating the bid as a fixed heuristic to be priced.
 
 The economics is a newsvendor problem: Arrow, Harris and Marschak (1951) show
 that asymmetric loss puts the optimal order at a quantile, not the mean; our bid
-is `round(mu_hat)`, a mean rule whose errors we price and do not correct. Keren
+is `round(mu_hat)`, a mean rule whose errors we price. Keren
 (1987) documents miscalibration of bridge contract claims. Inference uses Wilson
 (1927) intervals, McNemar (1947) paired tests, Efron (1979) bootstrap and Holm
 (1979) multiplicity; Shapley (1953) and Grömping (2006) define and implement the
-separate attribution. That blog estimate is preliminary and marks the absence
-of a peer-reviewed Spades analogue.
+separate attribution.
 
 ## 3. Rules and model
 
@@ -138,7 +133,9 @@ mechanical-cost bands). Proportions use Wilson intervals. The 12 bias
 contrasts form Family 1 with Holm adjustment at alpha = 0.05; the 3 play
 contrasts at bias 0 form Family 2; the 3 difference-in-differences contrasts form
 Family 3, dependent and secondary. H3, H4, H6, H7, H8 and H9 are descriptive.
-The preregistration was committed as `5166321` before the campaign.
+The preregistration was committed as `5166321` before the campaign. The
+preregistered 300-board `sigma_delta` gate was not executed (the script is
+absent); the MDE uses the pilot sigma and no gate-passed claim is made.
 
 The bid-precision gate was fixed in advance: split each seat's 8,192 draws into
 halves, recompute the rounded bid, and require disagreement at most 4% with a
@@ -154,9 +151,8 @@ points per deal (95% CI 26.67–29.54); one trick high scores −53.21 (−54.78
 `mu(+1) < mu(0) < mu(-1)`, an interior maximum below zero. The first holds, the
 second does not: at B the maximum is at bias 0 and the −1 contrast is
 −2.09 (−3.68 to −0.48). At A it is −1.38 (−3.28 to 0.58); at C, +1.48 (−0.33 to
-3.25). H1 is not supported. The pilot's interior maximum did not replicate: the
-calibrated bid is at or near the best of the five biases, with a possible small
-gain from one trick low under C that the interval does not resolve.
+3.25). H1 is not supported. The calibrated bid is at or near the best of the five
+biases.
 
 | Bias | A | B | C |
 |---|---|---|---|
@@ -182,7 +178,8 @@ D(C) = −64.40, all negative. No Family-3 p-value or interval was persisted, so
 they carry no decision. H5 predicted `mu(0,C) > mu(0,A)`; the
 point estimate is −6.12, the opposite sign. H3 (bid share > 0.05) holds at
 0.4793; H4's null (bid share at most 0.10) is rejected, since 0.4711–0.4884 lies
-entirely above 0.10.
+entirely above 0.10. H6's null holds: the play share 0.06% (0.04–0.07) is
+entirely below 0.05.
 
 Exact costs explain the shape. For a no-nil partnership with contract `c`,
 tricks `T`, margin `m = T-c` and no bag crossing:
@@ -203,35 +200,38 @@ a set into a make gains 100.*
 The forms are exact for `c-2 >= 1` (levels 3 and above) with no bag decade
 crossed; the bag adjustment is
 `100*(floor((g0+g)/10) - floor((g0+g')/10))` for shifted bag count `g'`. Realised
-contracts run 2 to 12; levels 1 and 13 do not occur. The per-level table includes
-a c = 2 two-step underbid against contract 0, which the rule forbids, so it is a
-bound; on the one-bid floor the contract does not fall by two.
+contracts run 2 to 12; levels 1 and 13 do not occur. The c = 2 and c = 3
+two-step underbids are counterfactuals: contract 0 is forbidden, and at c = 3 a
+bid-1 seat clamps so the contract falls by one. H7 holds descriptively: for
+c >= 3, `|Δ²⁺|/|Δ²⁻|` is at least 4.44 at m in {0, 1}, at most 0.50 at
+m in {-2, -1}, and 1 at |m| >= 2 (per-level table in results).
 
 ![Cost of error by contract level](artifacts/figures/fig_cost_of_error.png)
 
 *Figure 2. Mechanical cost of one- and two-step over- and underbids by unbiased
 contract level, from the exact scorer on every board at bias 0, level A. n =
 4,000 boards; points per deal; band is the 95% bootstrap interval for the
-two-step overbid.*
+two-step overbid. The c = 2 and c = 3 two-step underbids are counterfactual
+arms.*
 
 ![Per-deal cost of one-step errors](artifacts/figures/fig_error_cost_spikes.png)
 
-*Figure 3. Per-deal cost of +1 and −1 at level A, n = 4,000 boards. The mass at
-zero and the −130 spike when a made contract is lost are the finding; the mean
-hides both.*
+*Figure 3. Per-deal cost of +1 and −1 at level A, n = 4,000 boards; no interval
+is shown. The mass at zero and the −130 spike when a made contract is lost are
+the finding; the mean hides both.*
 
 ![Bag tax](artifacts/figures/fig_bag_tax.png)
 
 *Figure 4. Bags per deal and the induced 10-points-per-bag tax by bias, level B,
-n = 4,000 boards. Underbidding buys bags: 1.80 per deal at bias −1, 0.62 at
-bias 0.*
+n = 4,000 boards; no interval is shown for these descriptive cell means.
+Underbidding buys bags: 1.80 per deal at bias −1, 0.62 at bias 0.*
 
 The variance ordering is bid bias 47.9% > deal×bias 17.4% > rotation error 11.7%
-> bias×play×deal 10.3% > cards 9.1% > deal×play 3.1% > bias×play 0.28% > play
+> bias×play×deal 10.3% > deal residual 9.1% > deal×play 3.1% > bias×play 0.28% > play
 0.06% > rotation 0.02%. This is an associational partition with bid entered
 first: bid absorbs deal strength, so 9.1% is a residual, not a ratio of
 importance. The preregistered expectation "deal much greater than bias" failed:
-bias is the largest term, cards fifth, and that negative result stands. The
+bias is the largest term, deal fifth, and that negative result stands. The
 shares are `SS_term/SS_total` over the 240,000 observations, not a predictive R²
 and not a share of Spades.
 
@@ -253,8 +253,9 @@ this grid, not of Spades.*
 
 ![Variance decomposition](artifacts/figures/fig_variance_decomposition.png)
 
-*Figure 5. Share of total variance over the 4,000 × 15 × 4 observations, with
-95% board-bootstrap whiskers.*
+*Figure 5. Associational share of total variance over the 4,000 × 15 × 4
+observations, with 95% board-bootstrap whiskers; within this policy class, not
+a share of Spades.*
 
 The nil analysis is descriptive. The policy chose nil on 75 of 4,000 boards
 (1.9%), the same boards at every play level, fixed at bias 0. At A, 24 of 75 nils succeeded (32.0%, Wilson 22.5–43.2); at B, 31
@@ -278,14 +279,13 @@ Contract-aware play responds to a wrong bid; contract-blind play cannot. At A
 the +1 contrast is −85.91 (−87.75 to −84.03); at B −81.31 (−83.20 to −79.45); at
 C −62.92 (−65.09 to −60.70). Relative to A, B recovers 4.60 points and C 22.99 of
 the overbid cost. Underbid contrasts are −1.38 (A), −2.09 (B) and +1.48 (C), all
-near zero and only B excluding zero; underbidding was never expensive enough for
-play response to matter much. H8's residual (realised contrast minus mechanical
+near zero and only B excluding zero. H8's residual (realised contrast minus mechanical
 cost) is not persisted per board, so H8 is not tested.
 
 ![Play response](artifacts/figures/fig_play_response.png)
 
 *Figure 7. Mechanical versus realised cost of the overbid at each play level,
-points per deal, n = 4,000 boards.*
+points per deal, n = 4,000 boards; no interval is shown.*
 
 ## 7. Robustness
 
@@ -331,10 +331,11 @@ per-deal count, not an endogenous state; where `g0+g` straddles a multiple of
 bag threshold, and per-deal cell SDs reach 63 points. Deals are i.i.d.
 
 Fifth, one declared rule set. The asymmetry depends on +1 overtricks and a
-−10-per-trick set; other rules change its size and, for −1 overtricks, its sign.
-The nil analysis is descriptive on 75 hands. Contracts 2–12 leave the c = 2
-two-step underbid as a counterfactual; H2 and H8 were not tested because their
-statistics were not persisted, so neither carries a decision.
+−10-per-trick-bid set; other rules change its size and, for −1 overtricks, its
+sign. The nil analysis is descriptive on 75 hands. Contracts 2–12 leave the
+c = 2 and c = 3 two-step underbids as counterfactuals; H2 and H8 were not
+tested because their statistics were not persisted, so neither carries a
+decision.
 
 ## 9. Reproducibility
 
@@ -360,10 +361,10 @@ partition, bid bias is the largest term (47.9%) and the marginal deal term
 fifth (9.1%), but bid is entered first as a mediator of the cards, so the pair
 is not a ratio of importance. The preregistered "deal much greater than bias"
 ordering failed; that negative result stands and is about this grid, not Spades.
-What is established is the arithmetic, the paired
-magnitude under a declared bidding model, and the shape of the response to play.
-What is not established is optimality, bidding skill, a base rate for nil, or
-any share of Spades attributable to bidding. The first-order open problem is the
+Established: the arithmetic, the paired magnitude under a declared bidding
+model, and play's response. Not established: optimality, bidding skill, a nil
+base rate, or any share of Spades attributable to bidding. The first-order open
+problem is the
 bidding model: a level-B re-bid moves a bias contrast by 18 points, so the next
 experiment should vary the bidder, not the rule.
 

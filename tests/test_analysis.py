@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import itertools
+import os
 
 import numpy as np
 import pytest
@@ -13,8 +13,9 @@ from spadescal.analysis import (
     paired_bootstrap,
     wilson,
 )
-from spadescal.cards import hand_masks, parse_card
-from spadescal.play import play_scalar
+from spadescal.bidding import apply_bias
+from spadescal.experiment import _deal, base_config
+from spadescal.play import play_batch
 from spadescal.scoring import contract_score, score_deal
 from spadescal.variance import (
     TERMS,
@@ -50,59 +51,85 @@ def test_mechanical_cost_bag_threshold():
     assert out[8]["e_d2_plus"] == 118
 
 
-def _fixture_bid_arms(c: int, seed: int, one_nil: bool):
-    rng = np.random.default_rng(seed)
-    deck = rng.permutation(52)
-    hands = hand_masks([deck[0:13], deck[13:26], deck[26:39], deck[39:52]])
-    tricks = play_scalar(hands, 0, level="A")
-    if one_nil:
-        bids = [0, 3, c, 2]
-        nil = (0,)
-    else:
-        low = c // 2
-        bids = [low, 3, c - low, 2]
-        nil = ()
-    g0 = {"NS": int(rng.integers(0, 10)), "EW": 0}
-    return hands, bids, tricks, nil, g0
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-@pytest.mark.parametrize("c", [3, 5, 7, 9, 11])
-def test_closed_form_matches_simulator(c):
-    checked = 0
-    for seed in range(40):
-        for one_nil in (False, True):
-            hands, bids, tricks, nil, g0 = _fixture_bid_arms(c, seed, one_nil)
-            base = score_deal(bids, tricks, nil, g0)["NS"]["net"]
-            c0 = sum(bids[s] for s in (0, 2) if s not in nil)
-            t_ns = sum(tricks[s] for s in (0, 2) if s not in nil)
-            m = t_ns - c0
-            for shift, key, dc in ((1, "d1_plus", 1), (-1, "d1_minus", -1), (2, "d2_plus", 2), (-2, "d2_minus", -2)):
-                if one_nil and abs(dc) != 1:
-                    continue
-                if not one_nil and abs(dc) != 2:
-                    continue
-                if c0 + dc < 1:
-                    continue
-                shifted = list(bids)
-                if one_nil:
-                    shifted[2] = int(np.clip(shifted[2] + dc, 1, 13))
-                else:
-                    shifted[0] = int(np.clip(shifted[0] + dc // 2, 1, 13))
-                    shifted[2] = int(np.clip(shifted[2] + dc // 2, 1, 13))
-                # Skip clamped arms: the realised delta is not the nominal one.
-                realised = sum(shifted[s] for s in (0, 2) if s not in nil) - c0
-                if realised != dc:
-                    continue
-                arm = score_deal(shifted, tricks, nil, g0)["NS"]["net"]
-                table = closed_form(c0, m)[key]
-                assert table is not None
-                nil_bags = sum(tricks[s] for s in nil)
-                base_total = g0["NS"] + max(0, t_ns - c0) + nil_bags
-                shift_total = g0["NS"] + max(0, t_ns - (c0 + dc)) + nil_bags
-                expected = table + 100 * (base_total // 10 - shift_total // 10)
-                assert arm - base == expected, (c, seed, one_nil, key, arm - base, expected)
-                checked += 1
-    assert checked > 0
+def test_forced_bid_arms_match_closed_form():
+    """R5.5: validate the driver's arms, not a hand-shifted fixture.
+
+    The committed board table stores the b=0 bids and contracts but not the
+    per-arm trick vectors. Re-dealing from the frozen master seed and replaying
+    level A reproduces the driver's arms exactly: level-A play is
+    contract-blind, so T is identical across arms. ``apply_bias`` builds each
+    arm, and both arm scores come from ``score_deal``, so the check is not
+    tautological.
+    """
+    table_path = os.path.join(ROOT, "artifacts", "summaries", "board_cells.npz")
+    z = np.load(table_path)
+    config = base_config(smoke=False)
+    n = len(z["contracts"])
+    assert n == config["n_boards"]
+
+    hands = np.array([_deal(config, i)[0] for i in range(n)])
+    rotations = np.array(config["rotations"], dtype=np.int64)
+    tricks = play_batch(
+        np.repeat(hands, len(rotations), axis=0),
+        np.tile(rotations, n),
+        level="A",
+    ).reshape(n, len(rotations), 4)
+
+    levels = (3, 5, 7, 9, 11)
+    checked = {c: 0 for c in levels}
+    key_counts = {}
+    excluded = 0
+    for i in range(n):
+        bids = [int(x) for x in z["bids"][i]]
+        nil = {seat for seat, bid in enumerate(bids) if bid == 0}
+        nil_ns = nil & {0, 2}
+        g0 = int(z["g0"][i, 0])
+        c0 = int(z["contracts"][i])
+        assert c0 == sum(bids[s] for s in (0, 2) if bids[s] > 0)
+
+        for bias in (1, -1):
+            arm = apply_bias(bids, bias)
+            realised = int(arm["delta_contract"])
+            nominal = bias if nil_ns else 2 * bias
+            # A clamp changes the treatment: one partner is already at 1 (or
+            # 13), so the realised contract shift is not the arm's nominal one.
+            if realised != nominal:
+                excluded += 1
+                continue
+            key = {2: "d2_plus", -2: "d2_minus", 1: "d1_plus", -1: "d1_minus"}[realised]
+            key_counts[(c0, key)] = key_counts.get((c0, key), 0) + 1
+            for rotation in range(len(rotations)):
+                deal_tricks = [int(x) for x in tricks[i, rotation]]
+                t_ns = sum(deal_tricks[s] for s in (0, 2) if s not in nil)
+                margin = t_ns - c0
+                closed = closed_form(c0, margin)[key]
+                assert closed is not None, (i, bias, c0, margin, key)
+
+                nil_bags = sum(deal_tricks[s] for s in nil_ns)
+                base_total = g0 + max(0, t_ns - c0) + nil_bags
+                shift_total = g0 + max(0, t_ns - (c0 + realised)) + nil_bags
+                expected = closed + 100 * (base_total // 10 - shift_total // 10)
+                base = score_deal(bids, deal_tricks, nil, {"NS": g0, "EW": 0})["NS"]["net"]
+                arm_score = score_deal(arm["bids"], deal_tricks, nil, {"NS": g0, "EW": 0})["NS"]["net"]
+                assert arm_score - base == expected, (
+                    i, bias, c0, margin, key, arm_score - base, expected
+                )
+        if c0 in checked:
+            checked[c0] += 1
+
+    for c in levels:
+        assert checked[c] > 0, (c, checked)
+        assert key_counts.get((c, "d2_plus"), 0) > 0, (c, key_counts)
+    # The 699 clamped boards are the c=3..9 arms whose bid-1 seat cannot move
+    # down. They are excluded above and pinned here so a silent arm change
+    # cannot turn the clamp into a fake test case.
+    assert excluded == 699, excluded
+    # c=3 has no realised two-step underbid: 3 = 1+2, so the bid-1 seat clamps
+    # and the contract falls by one. The c=3 e_d2_minus row is a counterfactual.
+    assert key_counts.get((3, "d2_minus"), 0) == 0, key_counts
 
 
 def test_variance_partition_has_nine_terms():
