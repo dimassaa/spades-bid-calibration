@@ -1,0 +1,42 @@
+{
+  "K_bid": 8192,
+  "bag_model": "uniform_g0_0_9",
+  "biases": [
+    -2,
+    -1,
+    0,
+    1,
+    2
+  ],
+  "board_cells_sha256": "8dcf5a15133ee48fe2fcf82ec7bd75db12f1d6b0ba7c11646c7ad5deee66fe67",
+  "bootstrap_B": 10000,
+  "code_sha256": "58d9c260804c26a17b8b3014664aed78cc3ef52feafb088d7aef288b403c7c3a",
+  "commands": [
+    "python -m spadescal.cli run --full --workers 12 --out artifacts"
+  ],
+  "digest": "aea1aea400a73ca1e150031aa6747db595f23cbba5441b13a5a4cb7fa3c36aad",
+  "explorer_selfcheck": "20/20 (HeadlessChrome 158.0.0.0, 2026-11-30)",
+  "master_seed": 20261129,
+  "measured_us_per_playout": 15.991139279243425,
+  "mode": "full",
+  "n_boards": 4000,
+  "nil_policy_id": "EV_NIL_GT_EV_NUM",
+  "nil_threshold": 0.0,
+  "numpy_version": "2.5.5",
+  "play_levels": [
+    "A",
+    "B",
+    "C"
+  ],
+  "prereg_commit": "516632163ba94825d2bfc999b5e03cef4caa9023",
+  "python_version": "3.12.14",
+  "rotations": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "split_half_disagreement": 0.015125000000000055,
+  "variant_id": "PAGAT-BASIC-4P-2026",
+  "wall_clock_s": 174.98570675300107
+}

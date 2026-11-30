@@ -1,0 +1,9 @@
+{
+  "K_bid": 8192,
+  "clamp_rate": 0.0023125,
+  "digest": "aea1aea400a73ca1e150031aa6747db595f23cbba5441b13a5a4cb7fa3c36aad",
+  "master_seed": 20261129,
+  "n_boards": 4000,
+  "split_half_disagreement": 0.015125000000000055,
+  "wall_clock_s": 174.98570675300107
+}
