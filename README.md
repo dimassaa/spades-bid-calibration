@@ -10,9 +10,20 @@ split between cards, bid, and play?
 trick higher than the calibrated policy cost **81.31 points per deal** at
 contract-aware play (mean contrast −81.31, 95% CI −83.20 to −79.45, n = 4,000
 paired boards), while asking both to bid one trick lower cost **2.09 points**
-(95% CI −3.68 to −0.48). In the same grid bid bias accounts for **47.9%**
-(95% CI 47.1–48.8) of total score variance over the 240,000 observations, cards
-for **9.1%** (8.7–9.7), and play level for **0.06%** (0.04–0.07).
+(95% CI −3.68 to −0.48). This paired contrast is the primary result and does not
+depend on any variance decomposition.
+
+**Variance, demoted.** In an associational partition of the same fixed 15-cell
+grid, bid bias is the largest term at **47.9%** (95% CI 47.1–48.8) of total
+score variance over 240,000 observations, deal×bias is 17.4%, the rotation error
+stratum is 11.7%, and the marginal deal term is fifth at **9.1%** (8.7–9.7);
+play is **0.06%** (0.04–0.07). Bids are computed from the cards, so bid bias is a
+**mediator of deal strength**: entering bias first absorbs part of the deal
+signal, and 9.1% is the deal residual left after that absorption. The 47.9% vs
+9.1% pair is an ordering-dependent partition, not a ratio of causal importance,
+and it is not the headline. The preregistered ordering "deal ≫ bias" did not
+replicate — bias is first and deal fifth — and that negative result stands
+(D7).
 
 ## What this is, and what it is not
 
@@ -33,20 +44,29 @@ on that configuration.
 The variance shares are shares of total variance (`eta^2`) over the
 `n x 15 x 4` observations of *this policy grid*, in this order: bid bias 47.9% >
 deal×bias 17.4% > rotation error 11.7% > bias×play×deal 10.3% > deal 9.1% >
-deal×play 3.1% > bias×play 0.28% > play 0.06% > rotation 0.02%. They are not a
-predictive R² and they are **not** "the share of Spades that is bidding". No
-claim of optimal play, equilibrium, or bidding skill is made: the bias axis is a
-policy parameter on a 15-cell heuristic grid.
+deal×play 3.1% > bias×play 0.28% > play 0.06% > rotation 0.02%. Bid is entered
+first and is a mediator of the cards; the deal row is the residual after that
+entry, and the interactions plus the rotation error stratum are not attributable
+to a single factor. The decomposition therefore cannot separate cards from
+bidding. These shares are not a predictive R² and they are **not** "the share of
+Spades that is bidding". No claim of optimal play, equilibrium, or bidding skill
+is made: the bias axis is a policy parameter on a 15-cell heuristic grid.
 
 ## Results
 
-| Estimand (level B unless stated) | Estimate | 95% CI | n |
+| Estimand (level B) | Estimate | 95% CI | n |
 |---|---|---|---|
 | One-step per-partner overbid, Δ(+1,B) | −81.31 points/deal | −83.20 to −79.45 | 4,000 boards |
 | One-step per-partner underbid, Δ(−1,B) | −2.09 points/deal | −3.68 to −0.48 | 4,000 boards |
-| Bid-bias share, eta²_bid | 0.4793 | 0.4711–0.4884 | 240,000 obs |
-| Card share, eta²_deal | 0.0914 | 0.0865–0.0965 | 240,000 obs |
-| Play share, eta²_play | 0.000573 | 0.000441–0.000729 | 240,000 obs |
+
+Associational variance partition of this grid, not a causal decomposition (see
+the mediation note above and `docs/results.md` section 7):
+
+| Term | eta² | 95% CI | n |
+|---|---|---|---|
+| Bid bias | 0.4793 | 0.4711–0.4884 | 240,000 obs |
+| Marginal deal (residual after bid) | 0.0914 | 0.0865–0.0965 | 240,000 obs |
+| Play | 0.000573 | 0.000441–0.000729 | 240,000 obs |
 
 The asymmetry is in the scoring rule: at a contract that is exactly made, a
 two-trick contract increase costs `20c+20` (140 points at `c=6`), while a
@@ -102,6 +122,11 @@ wall times and output files are listed in `docs/results.md`.
    nil analysis rests on 75 realised nil bids (1.9% of boards). Those 75 are a
    design outcome, not a Spades base rate; the nil table is descriptive with
    Wilson intervals.
+4. **Preregistration gate not executed.** `scripts/pilot_power.py` is absent
+   from the repository and `make pilot` fails, so the 300-board `sigma_delta`
+   gate has no output and no manifest field. It is not run retrospectively: after
+   the campaign is analysed, a gate computed now would not be preregistered. No
+   "gate passed" claim is made.
 
 ## Links
 

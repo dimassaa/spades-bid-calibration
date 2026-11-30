@@ -40,7 +40,7 @@ Items 6–9 were resolved in Phase C; the rest remain open.
 11. **Family 3 is not persisted.** The three DiD contrasts (H2) have no rows in
     `contrasts.csv` and no committed p-values or intervals. Persist them, with
     their dependence on Family 1, so H2's decision rule can be evaluated from
-    artifacts (D2).
+    artifacts in a future campaign. H2 is currently listed as not tested (D2).
 12. **H8 residuals are not persisted.** The forced-bid residual
     `mu(b,p) − mu(0,p) − E[S(c+Δc,T) − S(c,T)]` is not written per board, so H8
     is undecided (D5). Persist the residual and its interval.

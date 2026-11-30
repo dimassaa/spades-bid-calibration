@@ -26,10 +26,16 @@ boards with a level-B Monte Carlo, R5 runs a never-nil arm on 500 boards, R6
 recomputes bids at `K_bid = 131,072` on 40 boards. E3–E6 are verification and
 presentation, not experiments.
 
-The preregistration gate is **not** an executed experiment: `scripts/pilot_power.py`
-does not exist in the repository (the `make pilot` target references it), and the
-manifest carries no `sigma_delta` field. The gate's 300-board run and its
-decision therefore cannot be confirmed from artifacts; see deviation D1.
+### 1.1 Preregistration gate — not executed
+
+The preregistration gate was **not executed**, and no gate-passed claim is made.
+`scripts/pilot_power.py` does not exist in the repository, `make pilot` therefore
+fails, and the manifest carries no `sigma_delta` field. The gate's 300-board run
+and its decision cannot be confirmed from artifacts (D1). It is not run
+retrospectively either: the campaign has already been analysed, so a
+`sigma_delta` computed now would be a descriptive re-analysis, not the
+pre-campaign gate the preregistration requires. Deviation D13 records the same
+missing-script defect.
 
 Environment of record: Python 3.12.14, NumPy 2.5.5, Linux, 12 workers;
 `measured_us_per_playout = 15.99` in the manifest. The reference machine is the
@@ -57,6 +63,11 @@ Headline sentence as published: "asking both partners to bid one trick higher
 than the calibrated policy cost 81.31 points per deal at contract-aware play
 (mean contrast −81.31, 95% CI −83.20 to −79.45, n = 4,000 paired boards), while
 asking both to bid one trick lower cost 2.09 points (95% CI −3.68 to −0.48)."
+
+The variance decomposition is deliberately **not** part of this headline. It is
+an associational partition of this grid, and bid bias enters first as a mediator
+of the deal; section 7 states the ordering and why the bid/deal pair cannot be
+read as a ratio of importance.
 
 ## 3. Cells
 
@@ -105,7 +116,9 @@ All 12 bias-vs-reference contrasts, Family 1, Holm within the family. Source:
 The difference-in-differences values quoted in the article,
 `D(p) = Delta(+1,p) − Delta(−1,p)`, are arithmetic on this table: D(A) =
 −84.53, D(B) = −79.22, D(C) = −64.40. Family 3 has no rows in `contrasts.csv`,
-so no Family-3 p-value or interval is committed; H2 is undecided (D2).
+so no Family-3 p-value or interval is committed. H2 is therefore **not tested**
+in this report: the three values are descriptive arithmetic on Family 1 and
+carry no decision (D2).
 
 ## 5. Exact cost of a bid error
 
@@ -183,12 +196,20 @@ with 2,000 resamples. Source: `variance.csv`.
 | rotation | 183,828.8 | 0.00016 | 0.00012–0.00021 | 0.02% |
 
 Ordering as observed: bias > deal×bias > rotation_within_cell >
-bias×play×deal > deal > deal×play > bias×play > play > rotation. This ordering
-is the one stated in the README and article. The preregistration expected
-"deal ≫ bias ≥ play, deal×bias the largest interaction"; that expectation failed
-(D7). The `rotation_within_cell` row is the error stratum (all rotation ×
-treatment interactions, df = 179,997), not a treatment effect. `eta²` is a share
-of total variance over this grid, never of "Spades".
+bias×play×deal > deal > deal×play > bias×play > play > rotation. This is an
+associational partition of this policy grid, not a causal decomposition. Bids
+are computed from the cards, so bid bias is a **mediator of deal strength**:
+entering bias first absorbs part of the deal signal, and the 9.1% deal row is
+the residual left after that absorption, not the total contribution of the
+cards. The 47.9% vs 9.1% pair is therefore an ordering-dependent partition, not
+a ratio of importance, and it is not a headline. The preregistration expected
+"deal ≫ bias ≥ play, deal×bias the largest interaction"; that expectation failed:
+bias is first and deal fifth (D7), and that negative result stands plainly. The
+`rotation_within_cell` row (11.7%) is the error stratum (all rotation × treatment
+interactions, df = 179,997), not a treatment effect; the interactions and the
+error stratum are not attributable to a single factor, so this decomposition
+cannot separate cards from bidding. `eta²` is a share of total variance over
+this grid, never of "Spades".
 
 ## 8. Margins and bags
 
@@ -275,8 +296,8 @@ bound is not committed (D11).
 
 | ID | Deviation | Effect on the claim |
 |---|---|---|
-| D1 | `scripts/pilot_power.py` does not exist and the 300-board prereg gate was not run or recorded; `make pilot` fails | The gate result cannot be confirmed. The campaign still ran at n = 4,000, above the prereg's fallback (2,545 at σ=90), but no "gate passed" claim is made |
-| D2 | Family 3 (the 3 DiD contrasts, H2) has no rows in `contrasts.csv`; no p-value or CI is committed | H2 is reported as three negative point estimates and marked **undecided**, not supported |
+| D1 | `scripts/pilot_power.py` does not exist and the 300-board prereg gate was not run or recorded; `make pilot` fails | The gate was not executed and no "gate passed" claim is made. A retrospective run would not be a preregistered gate |
+| D2 | Family 3 (the 3 DiD contrasts, H2) has no rows in `contrasts.csv`; no p-value or CI is committed | H2 is listed as **not tested**; the three negative point estimates are descriptive arithmetic, not a test |
 | D3 | H1's predicted ordering failed: at B, `mu(0) > mu(−1)` by 2.09 (CI excludes 0); at C the sign is reversed but unresolved | H1 **not supported**; the "interior maximum below 0" is not replicated |
 | D4 | H5 failed: `mu(0,C) − mu(0,A) = −6.12`, the opposite sign | Level C is worse at the unbiased contract; reported as a negative result |
 | D5 | H8's per-board residual is not persisted | H8 **not evaluated**; the article compares committed contrasts descriptively |
@@ -308,6 +329,7 @@ about the preregistered gate, H2, H5, H8 and H9.
 | Robustness | section 10 | `robustness.csv` | E1 |
 | n, seed, K, digest, wall | 4,000; 20261129; 8,192; `aea1aea4…`; 175.0 s | `manifest.json`, `deals_summary.json` | E1 |
 | Timings | section 11 | manifest; campaign log; Phase C measurements | E1–E6 |
+| Preregistration gate | not executed | `scripts/pilot_power.py` absent; no `sigma_delta` in `manifest.json` | — |
 | Smoke | 24 boards, 3.44 s | `artifacts/smoke/manifest.json` | E2 |
 
 Derived quantities not in a summary file: D(A/B/C) in section 4, the 699
